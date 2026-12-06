@@ -267,6 +267,25 @@
 .water-carrier { position: absolute; width: 132px; height: 132px; will-change: transform; z-index: 2; }
 .worker-3d-canvas { position: absolute; inset: 0; overflow: visible; }
 .worker-3d-canvas canvas { display: block; background: transparent; }
+.player-character { position: absolute; left: 0; top: 0; width: 160px; height: 160px; pointer-events: none; z-index: 30; will-change: transform; }
+.player-character canvas { display: block; background: transparent; }
+:root, .dark {
+  --joystick-base: oklch(.22 .025 150 / .58);
+  --joystick-rim: oklch(.94 .04 90 / .68);
+  --joystick-knob: oklch(.86 .1 90);
+  --joystick-highlight: oklch(.98 .025 90);
+  --joystick-edge: oklch(.46 .06 85);
+  --joystick-shadow: oklch(.12 .025 130 / .4);
+  --hero-skin: oklch(.77 .09 55);
+  --hero-shirt: oklch(.63 .16 175);
+  --hero-pants: oklch(.32 .04 255);
+}
+.player-joystick { position: absolute; left: 24px; bottom: max(76px, calc(env(safe-area-inset-bottom) + 52px)); width: 136px; height: 136px; border-radius: 50%; border: 2px solid var(--joystick-rim); background: var(--joystick-base); box-shadow: inset 0 2px 8px var(--joystick-shadow), 0 4px 16px var(--joystick-shadow); touch-action: none; cursor: move; z-index: 50; backdrop-filter: blur(3px); }
+.joystick-knob { position: absolute; left: 35px; top: 35px; width: 62px; height: 62px; border-radius: 50%; border: 3px solid var(--joystick-edge); background: radial-gradient(circle at 35% 25%, var(--joystick-highlight), var(--joystick-knob)); box-shadow: inset 0 2px 1px var(--joystick-highlight), 0 5px 8px var(--joystick-shadow); pointer-events: none; will-change: transform; display: grid; place-items: center; }
+.joystick-knob > span { width: 24px; height: 24px; border: 2px solid var(--joystick-edge); border-radius: 50%; opacity: .45; }
+.joystick-direction { position: absolute; color: var(--joystick-rim); font-size: 25px; line-height: 22px; width: 22px; height: 22px; text-align: center; pointer-events: none; }
+.joystick-up { top: 7px; left: 55px; }.joystick-down { bottom: 8px; left: 55px; }.joystick-left { left: 5px; top: 55px; }.joystick-right { right: 5px; top: 55px; }
+@media (max-width: 400px) { .player-joystick { left: 18px; } }
 .delivery-bucket { position: absolute; left: 0; top: 0; width: 24px; height: 28px; overflow: visible; transform-origin: 12px 10px; will-change: transform; }
 .bucket-body { fill: var(--wood-grain); stroke: var(--wood-edge); stroke-width: 1.2; }
 .bucket-band, .bucket-handle { fill: none; stroke: var(--inlet-highlight); stroke-width: 1.5; }

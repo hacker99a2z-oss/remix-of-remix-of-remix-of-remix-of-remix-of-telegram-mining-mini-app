@@ -1,6 +1,9 @@
 import { useEffect, useRef } from "react";
 import { MachineDrumLever } from "./MachineDrumLever";
 import { WaterPumpControl } from "./WaterPumpControl";
+import { PlayerCharacter } from "./PlayerCharacter";
+import { PlayerJoystick } from "./PlayerJoystick";
+import type { MoveInput } from "@/game/sim/player";
 import mapImage from "@/assets/mining_pond_map.png.asset.json";
 
 // Map world size in px; the screen shows a part of it and the player drags to see more.
@@ -11,6 +14,8 @@ const FRICTION = 0.92;
 export function GameMap() {
   const viewRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
+  const playerInput = useRef<MoveInput>({ x: 0, y: 0 });
+  const followRef = useRef<((x: number, y: number) => void) | null>(null);
 
   useEffect(() => {
     const view = viewRef.current;
@@ -73,6 +78,22 @@ export function GameMap() {
       raf = requestAnimationFrame(glide);
     };
 
+    followRef.current = (x, y) => {
+      if (dragging) return;
+      const marginX = Math.min(120, view.clientWidth / 3);
+      const marginY = Math.min(160, view.clientHeight / 3);
+      const screenX = x + pos.x;
+      const screenY = y + pos.y;
+      if (screenX < marginX) pos.x += marginX - screenX;
+      else if (screenX > view.clientWidth - marginX) pos.x -= screenX - (view.clientWidth - marginX);
+      if (screenY < marginY) pos.y += marginY - screenY;
+      else if (screenY > view.clientHeight - marginY) pos.y -= screenY - (view.clientHeight - marginY);
+      cancelAnimationFrame(raf);
+      vel.x = 0;
+      vel.y = 0;
+      apply();
+    };
+
     apply();
     view.addEventListener("pointerdown", down);
     view.addEventListener("pointermove", move);
@@ -80,6 +101,7 @@ export function GameMap() {
     view.addEventListener("pointercancel", up);
     window.addEventListener("resize", apply);
     return () => {
+      followRef.current = null;
       cancelAnimationFrame(raf);
       view.removeEventListener("pointerdown", down);
       view.removeEventListener("pointermove", move);
@@ -111,7 +133,9 @@ export function GameMap() {
         />
         <MachineDrumLever />
         <WaterPumpControl />
+        <PlayerCharacter input={playerInput} follow={followRef} />
       </div>
+      <PlayerJoystick input={playerInput} />
     </div>
   );
 }
