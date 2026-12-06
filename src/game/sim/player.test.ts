@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createPlayer, keyboardInput, stepPlayer, stickInput } from './player';
+import { createPlayer, keyboardInput, playerSprite, stepPlayer, stickInput } from './player';
 
 describe('joystick movement matches screen direction', () => {
   for (const [name, x, y, yaw] of [
@@ -32,5 +32,21 @@ describe('joystick movement matches screen direction', () => {
   it('keyboard directions share the joystick axes', () => {
     expect(keyboardInput(new Set(['KeyW', 'KeyA']))).toEqual({ x: -1, y: -1 });
     expect(keyboardInput(new Set(['ArrowDown', 'ArrowRight']))).toEqual({ x: 1, y: 1 });
+  });
+  it('uses front, right, back and left views for matching headings', () => {
+    const state = createPlayer();
+    for (const [yaw, row] of [[0, 0], [Math.PI / 2, 2], [Math.PI, 4], [-Math.PI / 2, 6]]) {
+      if (yaw === undefined || row === undefined) throw new Error('Missing direction');
+      state.yaw = yaw;
+      expect(playerSprite(state).row).toBe(row);
+    }
+  });
+  it('advances walking poses only while moving', () => {
+    const state = createPlayer();
+    state.speed = 115;
+    state.distance = 26;
+    expect(playerSprite(state).column).toBe(2);
+    state.speed = 0;
+    expect(playerSprite(state).column).toBe(1);
   });
 });

@@ -24,6 +24,12 @@ export function createPlayer(): PlayerState {
   return { ...PLAYER_START, yaw: 0, speed: 0, distance: 0 };
 }
 
+export function playerSprite(state: PlayerState) {
+  const angle = Math.atan2(Math.sin(state.yaw), Math.cos(state.yaw) * Math.sin(VIEW_ELEVATION));
+  const row = ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
+  return { row, column: state.speed > .01 ? Math.floor(state.distance / 13) % 4 : 1 };
+}
+
 export function stepPlayer(state: PlayerState, input: MoveInput, delta: number) {
   const dt = Math.min(Math.max(delta, 0), .05);
   const magnitude = Math.hypot(input.x, input.y);
